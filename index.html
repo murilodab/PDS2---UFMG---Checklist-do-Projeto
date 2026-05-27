@@ -245,6 +245,42 @@
   }
   .toast.show { transform: translateX(-50%) translateY(0); }
 
+  /* CONTRIBUTORS */
+  .contrib-section {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 32px;
+  }
+  .contrib-title {
+    font-size: 12px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .contrib-title a {
+    color: var(--muted); text-decoration: none;
+    font-family: var(--mono); font-size: 11px;
+    margin-left: auto; opacity: 0.6; transition: opacity 0.15s;
+  }
+  .contrib-title a:hover { opacity: 1; }
+  .contrib-row { margin-bottom: 12px; }
+  .contrib-row:last-child { margin-bottom: 0; }
+  .contrib-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .contrib-avatar {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--bg3); flex-shrink: 0;
+    border: 1px solid var(--border2);
+  }
+  .contrib-name { font-size: 13px; font-weight: 500; flex: 1; }
+  .contrib-pct { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .contrib-commits { font-size: 11px; color: var(--muted); }
+  .bar-track { height: 4px; background: var(--bg3); border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; transition: width 0.6s cubic-bezier(.4,0,.2,1); }
+  .contrib-loading { font-size: 12px; color: var(--muted); font-style: italic; }
+  .contrib-error { font-size: 12px; color: var(--danger); }
+
   @media (max-width: 480px) {
     .summary { grid-template-columns: repeat(3,1fr); gap: 8px; }
     .stat-val { font-size: 22px; }
@@ -295,6 +331,14 @@
     <div class="progress-track">
       <div class="progress-fill" id="prog-fill" style="width:0%"></div>
     </div>
+  </div>
+
+  <div class="contrib-section">
+    <div class="contrib-title">
+      Participação — commits por membro
+      <a href="https://github.com/WillianJunior/PDS2-2026-PF-grupo7/graphs/contributors" target="_blank">↗ ver no GitHub</a>
+    </div>
+    <div id="contrib-body"><div class="contrib-loading">Carregando dados do repositório...</div></div>
   </div>
 
   <div id="sections-container"></div>
@@ -561,6 +605,46 @@ function showToast(msg) {
   t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 2800);
 }
+
+
+// GitHub contributors
+const REPO = 'WillianJunior/PDS2-2026-PF-grupo7';
+const BAR_COLORS = ['#8b7cf8','#5ee7a0','#60b8ff','#ffc36b','#f472b6','#ff6b6b','#a3e635','#c084fc'];
+
+async function loadContributors() {
+  const el = document.getElementById('contrib-body');
+  try {
+    const res = await fetch('https://api.github.com/repos/' + REPO + '/contributors?per_page=30');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (!Array.isArray(data) || data.length === 0) {
+      el.innerHTML = '<div class="contrib-error">Nenhum contributor encontrado (repositório vazio ou privado).</div>';
+      return;
+    }
+    const total = data.reduce((s, c) => s + c.contributions, 0);
+    el.innerHTML = data.map((c, i) => {
+      const pct = total ? Math.round(c.contributions / total * 100) : 0;
+      const color = BAR_COLORS[i % BAR_COLORS.length];
+      return '<div class="contrib-row">' +
+        '<div class="contrib-meta">' +
+        '<img class="contrib-avatar" src="' + c.avatar_url + '&s=44" alt="' + c.login + '" loading="lazy">' +
+        '<span class="contrib-name">' + c.login + '</span>' +
+        '<span class="contrib-commits">' + c.contributions + ' commits</span>' +
+        '<span class="contrib-pct">' + pct + '%</span>' +
+        '</div>' +
+        '<div class="bar-track">' +
+        '<div class="bar-fill" style="width:0%;background:' + color + '" data-w="' + pct + '"></div>' +
+        '</div></div>';
+    }).join('');
+    requestAnimationFrame(() => {
+      document.querySelectorAll('.bar-fill').forEach(b => { b.style.width = b.dataset.w + '%'; });
+    });
+  } catch(e) {
+    el.innerHTML = '<div class="contrib-error">Erro ao carregar dados do GitHub. Verifique se o repositório é público.<br><small>' + e.message + '</small></div>';
+  }
+}
+loadContributors();
+setInterval(loadContributors, 60000);
 
 // allow enter key on name input
 document.getElementById('name-input').addEventListener('keydown', e => {
