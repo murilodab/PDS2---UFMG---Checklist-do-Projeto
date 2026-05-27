@@ -324,53 +324,53 @@ const SECTIONS = [
     id: "us", label: "User Stories", pts: 3,
     color: "#8b7cf8", track: "#2d2850",
     items: [
-      { text: "Criou pelo menos 6 User Stories", penalty: "-2 pts / -3 pts se nenhuma" },
-      { text: "As User Stories têm critérios de validação", penalty: "-2 pts se não tiver" },
-      { text: "As User Stories são expressivas e suficientemente complexas", penalty: "-1 pt se muito simples" },
+      { text: "Criou pelo menos 6 User Stories", penalty: "-2 pts se menos de 6 / -3 pts se nenhuma" },
+      { text: "As User Stories têm critérios de validação", penalty: "-2 pts se não apresentou" },
+      { text: "As User Stories são expressivas e suficientemente complexas/criativas", penalty: "-1 pt se muito simples" },
     ]
   },
   {
     id: "crc", label: "Cartões CRC", pts: 3,
     color: "#5ee7a0", track: "#1a3028",
     items: [
-      { text: "Criou pelo menos 6 cartões CRC", penalty: "-2 pts / -3 pts se nenhum" },
-      { text: "Responsabilidades bem distribuídas (sem um cartão sobrecarregado)", penalty: "-1 pt" },
-      { text: "Cada cartão tem responsabilidades de conhecimento (atributos) e realização (métodos)", penalty: "-1 pt se faltar" },
+      { text: "Criou pelo menos 6 cartões CRC", penalty: "-2 pts se menos de 6 / -3 pts se nenhum" },
+      { text: "Responsabilidades bem distribuídas (sem um cartão sobrecarregado)", penalty: "-1 pt se muitas responsabilidades em um único cartão" },
+      { text: "Cada cartão apresenta ambas as responsabilidades: conhecimento (atributos) e realização (métodos)", penalty: "-1 pt se faltar" },
     ]
   },
   {
     id: "doc", label: "Documentação e Estilo", pts: 4,
     color: "#60b8ff", track: "#1a2a3a",
     items: [
-      { text: "README atualizado", penalty: "-2 pts se não" },
-      { text: "README completo e detalhado", penalty: "-1 pt se incompleto" },
-      { text: "Doxygen utilizado corretamente", penalty: "-2 pts se não usou/usou incorretamente" },
-      { text: "Descrições dos métodos no Doxygen são completas", penalty: "-1 pt se incompleto" },
-      { text: "Nomes de métodos seguem padrão (lowerCamelCase ou underline)", penalty: "-1 pt se inconsistente" },
-      { text: "Nomes de atributos seguem padrão (private, constantes)", penalty: "-1 pt se inconsistente" },
-      { text: "Indentação correta e padronizada", penalty: "-0.5 pt se incorreta" },
+      { text: "README atualizado", penalty: "-2 pts se não atualizou" },
+      { text: "README completo e detalhado", penalty: "-1 pt se incompleto/pouco detalhe" },
+      { text: "Doxygen utilizado corretamente na documentação", penalty: "-2 pts se não usou ou usou incorretamente" },
+      { text: "Descrições dos métodos no Doxygen são completas e detalhadas", penalty: "-1 pt se incompleta/pouco detalhe" },
+      { text: "Nomes de métodos seguem padrão consistente (lowerCamelCase ou underline)", penalty: "-1 pt se falta padrão" },
+      { text: "Nomes de atributos seguem padrão (private, constantes)", penalty: "-1 pt se falta padrão" },
+      { text: "Indentação correta e padronizada", penalty: "-0.5 pt se incorreta/sem padronização" },
     ]
   },
   {
     id: "run", label: "Funcionamento", pts: 4,
     color: "#a3e635", track: "#1e2d10",
     items: [
-      { text: "Programa compila sem erros", penalty: "-3 pts problema, -4 pts não compila" },
+      { text: "Programa compila sem nenhum problema", penalty: "-3 pts algum problema / -4 pts não compila nem roda" },
       { text: "Programa executa completamente sem erros", penalty: "-2 pts se roda parcialmente" },
-      { text: "Makefile criado", penalty: "-2 pts se não criou" },
     ]
   },
   {
     id: "oo", label: "Boas Práticas e Conceitos de OO", pts: 6,
     color: "#ffc36b", track: "#2e2010",
     items: [
-      { text: "Abstração bem aplicada (sem erros graves)", penalty: "-2 pts se erros graves" },
-      { text: "Modificadores de acesso utilizados corretamente", penalty: "-1 pt se não" },
+      { text: "Abstração bem aplicada (sem erros graves)", penalty: "-2 pts se erros graves de abstração" },
+      { text: "Modificadores de acesso (public/private/protected) utilizados corretamente", penalty: "-1 pt se não" },
       { text: "Herança utilizada corretamente", penalty: "-1 pt se não" },
       { text: "Polimorfismo utilizado corretamente", penalty: "-1 pt se não" },
-      { text: "Cada arquivo contém somente uma classe", penalty: "-2 pts se mais de uma" },
-      { text: "Código modularizado em arquivos .hpp e .cpp", penalty: "-1 pt se não" },
-      { text: "Projeto organizado em diferentes diretórios", penalty: "-1 pt se não" },
+      { text: "Cada arquivo contém somente uma classe", penalty: "-2 pts se houver mais de uma classe por arquivo" },
+      { text: "Código modularizado em arquivos .hpp e .cpp separados", penalty: "-1 pt se não modularizou" },
+      { text: "Projeto organizado em diferentes diretórios", penalty: "-1 pt se não modularizou o projeto" },
+      { text: "Makefile criado", penalty: "-2 pts se não criou" },
     ]
   },
   {
@@ -378,7 +378,7 @@ const SECTIONS = [
     color: "#f472b6", track: "#2d1220",
     items: [
       { text: "Tratamento de exceções implementado", penalty: "-3 pts se não fez" },
-      { text: "Sanitização/validação dos parâmetros de entrada feita", penalty: "-1 pt se não" },
+      { text: "Tratamento/sanitização dos parâmetros de entrada feita", penalty: "-1 pt se não fez" },
     ]
   },
   {
@@ -386,18 +386,26 @@ const SECTIONS = [
     color: "#ff6b6b", track: "#2d1010",
     items: [
       { text: "Testes de unidade implementados", penalty: "-3 pts se não fez" },
-      { text: "Cobertura de código ≥ 60%", penalty: "-1 pt se <60%, -2 pts se <30%" },
+      { text: "Cobertura de código ≥ 60%", penalty: "-1 pt se < 60%" },
+      { text: "Cobertura de código ≥ 30%", penalty: "-2 pts se < 30% (acumulativo com item acima)" },
     ]
   },
   {
     id: "pres", label: "Apresentação / Entrevista", pts: 4,
     color: "#94a3b8", track: "#1e222a",
     items: [
-      { text: "Grupo apresentou o trabalho (OBRIGATÓRIO)", penalty: "ZERA TUDO se não apresentar", fatal: true },
-      { text: "Apresentação dentro do tempo estipulado", penalty: "-2 pts se não" },
-      { text: "Demonstrou as funcionalidades do sistema em execução", penalty: "-1 pt se não" },
-      { text: "Apresentou de forma clara e objetiva a solução proposta", penalty: "-1 pt se não" },
-      { text: "Falou sobre principais decisões de implementação", penalty: "-1 pt se não" },
+      { text: "Grupo apresentou o trabalho — OBRIGATÓRIO", penalty: "TRABALHO ZERADO se não apresentar", fatal: true },
+      { text: "Apresentação dentro do tempo estipulado", penalty: "-2 pts se não atendeu o tempo" },
+      { text: "Demonstrou as funcionalidades do sistema em execução", penalty: "-1 pt se não demonstrou" },
+      { text: "Apresentou de forma clara e objetiva a solução proposta", penalty: "-1 pt se não foi claro/objetivo" },
+      { text: "Falou sobre as principais decisões de implementação (modelagem, conceitos utilizados, testes, etc.)", penalty: "-1 pt se não falou" },
+    ]
+  },
+  {
+    id: "part", label: "Participação", pts: 0,
+    color: "#c084fc", track: "#281a3a",
+    items: [
+      { text: "Todos os membros contribuíram proporcionalmente via commits no GitHub", penalty: "Fator de normalização [0, 1] aplicado à nota final de cada membro individualmente" },
     ]
   },
 ];
